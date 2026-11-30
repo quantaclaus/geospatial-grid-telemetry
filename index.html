@@ -1,0 +1,3414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="parchment">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two Transitions, One Grid Physics: EMEA vs. APAC (2015–2026)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- MapLibre GL JS v5 & deck.gl v9 UMD bundle (includes @deck.gl/core, layers, geo-layers, mapbox) -->
+  <link href="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@^9.0.0/dist.min.js"></script>
+
+  <style>
+    /* =========================================
+       THEME TOKENS
+       ========================================= */
+    :root,
+    [data-theme="parchment"] {
+      --bg-studio: #F5F1E8;
+      --bg-stage: #FAF7F0;
+      --bg-panel: #EFECE4;
+      --bg-board: #F3EFE6;
+      --bg-map: #E9E5DA;
+      --bg-modal: #FAF7F0;
+      --overlay-bg: rgba(245, 241, 232, 0.72);
+      --divider: #DCD5C7;
+      --border-subtle: #DCD5C7;
+      --border-strong: #C4BBA9;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+      --shadow-card: 0 8px 24px rgba(42, 34, 24, 0.08);
+      --shadow-stage: 0 24px 60px rgba(42, 34, 24, 0.18);
+      --accent: #1C1917;
+      --btn-bg: rgba(28, 25, 23, 0.04);
+      --btn-bg-hover: rgba(28, 25, 23, 0.09);
+      --primary-bg: #1C1917;
+      --primary-fg: #FAF7F0;
+      --bar-fill: #15803D;
+      --bar-track: #E5DFD3;
+      --c-clean: rgb(2, 132, 199);
+      --c-storage: rgb(126, 34, 206);
+      --c-fossil: rgb(217, 70, 35);
+      --c-low: rgb(15, 118, 110);
+      --c-high: rgb(180, 65, 50);
+      --tier-low-fg: #047857;
+      --tier-low-bg: rgba(4, 120, 87, 0.12);
+      --tier-mid-fg: #b45309;
+      --tier-mid-bg: rgba(180, 83, 9, 0.12);
+      --tier-high-fg: #be123c;
+      --tier-high-bg: rgba(190, 18, 60, 0.11);
+      --pill-pos-fg: #166534;
+      --pill-pos-bg: rgba(21, 128, 61, 0.12);
+      --pill-neg-fg: #b91c1c;
+      --pill-neg-bg: rgba(185, 28, 28, 0.11);
+      --pill-demand-fg: #92400e;
+      --pill-demand-bg: rgba(146, 64, 14, 0.12);
+      --tooltip-bg: rgba(250, 247, 240, 0.97);
+      --emerald: #15803D;
+    }
+
+    [data-theme="twilight"] {
+      --bg-studio: #090D1A;
+      --bg-stage: #0D1326;
+      --bg-panel: rgba(17, 25, 48, 0.85);
+      --bg-board: #0B1122;
+      --bg-map: #0A0F1E;
+      --bg-modal: #0F1730;
+      --overlay-bg: rgba(9, 13, 26, 0.7);
+      --divider: rgba(148, 163, 184, 0.18);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-stage: 0 28px 80px rgba(0, 0, 0, 0.7);
+      --accent: #F1F5F9;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-bg-hover: rgba(255, 255, 255, 0.11);
+      --primary-bg: #F1F5F9;
+      --primary-fg: #0D1326;
+      --bar-fill: #10B981;
+      --bar-track: rgba(255, 255, 255, 0.08);
+      --c-clean: rgb(56, 189, 248);
+      --c-storage: rgb(192, 132, 252);
+      --c-fossil: rgb(251, 146, 60);
+      --c-low: rgb(13, 148, 136);
+      --c-high: rgb(112, 26, 52);
+      --tier-low-fg: #34d399;
+      --tier-low-bg: rgba(52, 211, 153, 0.15);
+      --tier-mid-fg: #fbbf24;
+      --tier-mid-bg: rgba(251, 191, 36, 0.15);
+      --tier-high-fg: #fb7185;
+      --tier-high-bg: rgba(251, 113, 133, 0.15);
+      --pill-pos-fg: #6ee7b7;
+      --pill-pos-bg: rgba(16, 185, 129, 0.16);
+      --pill-neg-fg: #fca5a5;
+      --pill-neg-bg: rgba(239, 68, 68, 0.16);
+      --pill-demand-fg: #fcd34d;
+      --pill-demand-bg: rgba(245, 158, 11, 0.16);
+      --tooltip-bg: rgba(9, 14, 26, 0.95);
+      --emerald: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background: var(--bg-studio);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .workspace {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px 28px;
+      gap: 16px;
+    }
+
+    /* =========================================
+       EXTERNAL CONTROL BAR (OUTSIDE STAGE)
+       ========================================= */
+    .external-controls {
+      width: 1280px;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      transition: width 0.28s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .external-controls.narrow {
+      width: 1080px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--btn-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--btn-bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary-bg);
+      border-color: var(--primary-bg);
+      color: var(--primary-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-bg);
+      border-color: var(--primary-bg);
+      opacity: 0.88;
+    }
+
+    .speed-group,
+    .theme-seg {
+      display: inline-flex;
+      background: var(--btn-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .speed-btn,
+    .theme-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+    }
+
+    .speed-btn.active,
+    .theme-btn.active {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+    }
+
+    .scrubber-wrap {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+      padding: 0 4px;
+    }
+
+    .scrubber-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+    }
+
+    input[type="range"].scrubber {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary-bg);
+      border: 2px solid var(--bg-stage);
+      box-shadow: 0 0 0 1px var(--border-strong);
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary-bg);
+      border: 2px solid var(--bg-stage);
+      box-shadow: 0 0 0 1px var(--border-strong);
+      cursor: pointer;
+    }
+
+    /* =========================================
+       STAGE CONTAINER (16:9 DEFAULT | 4:5 VERTICAL)
+       ========================================= */
+    .stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-stage);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.28s ease, height 0.28s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .stage.ratio-4-5 {
+      width: 1080px;
+      height: 1350px;
+    }
+
+    .stage-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      background: var(--bg-stage);
+      border-bottom: 1px solid var(--divider);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .eyebrow {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stage-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .stage.ratio-4-5 .stage-title {
+      font-size: 28px;
+    }
+
+    .stage-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* Triptych grid */
+    .triptych {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 23fr 54fr 23fr;
+      grid-template-rows: 100%;
+      grid-template-areas: "emea center apac";
+      gap: 2px;
+      background: var(--divider);
+      transition: background-color 0.3s ease;
+    }
+
+    .stage.ratio-4-5 .triptych {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1.55fr 1fr;
+      grid-template-areas:
+        "center center"
+        "emea apac";
+    }
+
+    .board-emea {
+      grid-area: emea;
+    }
+
+    .board-apac {
+      grid-area: apac;
+    }
+
+    .center-col {
+      grid-area: center;
+    }
+
+    .board {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-board);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      transition: background-color 0.3s ease;
+    }
+
+    .center-col {
+      position: relative;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      background: var(--divider);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .map-pane {
+      position: relative;
+      background: var(--bg-map);
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .map-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-tag {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    /* Center divider year badge */
+    .year-divider {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 16px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      box-shadow: var(--shadow-card);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .year-caption {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .year-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    /* Summary (HUD) cards */
+    .hud-card {
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .hud-region-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .region-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 2px solid var(--text-primary);
+    }
+
+    .region-dot.emea {
+      background: var(--text-primary);
+    }
+
+    .region-dot.apac {
+      background: transparent;
+    }
+
+    .hud-subtag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .hud-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .metric-unit {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* Leaderboards */
+    .leaderboard {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lb-title {
+      flex-shrink: 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .lb-axis {
+      flex-shrink: 0;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 3px 0 8px;
+      cursor: help;
+    }
+
+    .lb-rows {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .lb-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .lb-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .lb-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--pill-pos-fg);
+      background: var(--pill-pos-bg);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .lb-pill.neg {
+      color: var(--pill-neg-fg);
+      background: var(--pill-neg-bg);
+    }
+
+    .lb-pill.demand {
+      color: var(--pill-demand-fg);
+      background: var(--pill-demand-bg);
+    }
+
+    .lb-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      overflow: hidden;
+      transition: background-color 0.3s ease;
+    }
+
+    .lb-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--bar-fill);
+      transition: width 0.45s ease, background-color 0.3s ease;
+    }
+
+    .lb-gco2 {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+    }
+
+    .lb-gco2.tier-low {
+      color: var(--tier-low-fg);
+      background: var(--tier-low-bg);
+    }
+
+    .lb-gco2.tier-mid {
+      color: var(--tier-mid-fg);
+      background: var(--tier-mid-bg);
+    }
+
+    .lb-gco2.tier-high {
+      color: var(--tier-high-fg);
+      background: var(--tier-high-bg);
+    }
+
+    .lb-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 6px;
+      margin: 3px 0 8px;
+    }
+
+    .lb-controls .lb-axis {
+      margin: 0;
+    }
+
+    .lb-mode {
+      display: inline-flex;
+      background: var(--btn-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .lb-mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .lb-mode-btn.active {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+    }
+
+    .lb-pin {
+      flex-shrink: 0;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--tier-low-fg);
+      background: var(--tier-low-bg);
+      border: 1px solid var(--tier-low-fg);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.3s ease;
+    }
+
+    .lb-pin[hidden] {
+      display: none;
+    }
+
+    /* =========================================
+       FOOTER LEGEND
+       ========================================= */
+    .stage-footer {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 7px 16px;
+      background: var(--bg-stage);
+      border-top: 1px solid var(--divider);
+      z-index: 20;
+      pointer-events: none;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .legend-items {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+    }
+
+    .legend-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .legend-group-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .legend-divider {
+      align-self: stretch;
+      width: 0;
+      border-left: 1px solid var(--border-subtle);
+      margin: 1px 2px;
+    }
+
+    .stage.ratio-4-5 .legend-divider {
+      display: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch.square {
+      border-radius: 2px;
+    }
+
+    .swatch.clean {
+      background: var(--c-clean);
+    }
+
+    .swatch.storage {
+      background: var(--c-storage);
+    }
+
+    .swatch.fossil {
+      background: var(--c-fossil);
+    }
+
+    .swatch.low {
+      background: var(--c-low);
+    }
+
+    .swatch.high {
+      background: var(--c-high);
+    }
+
+    .attribution {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .info-wrap {
+      position: relative;
+      display: inline-flex;
+      pointer-events: auto;
+    }
+
+    .info-badge {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 10px;
+      line-height: 12px;
+      text-align: center;
+      cursor: help;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .info-wrap:hover .info-badge,
+    .info-wrap:focus-within .info-badge {
+      background: var(--primary-bg);
+      border-color: var(--primary-bg);
+      color: var(--primary-fg);
+    }
+
+    .info-pop {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: 330px;
+      padding: 12px 14px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-stage);
+      white-space: normal;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      z-index: 40;
+    }
+
+    .info-wrap:hover .info-pop,
+    .info-wrap:focus-within .info-pop {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .info-pop-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .info-pop p {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .info-pop strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       2026 FREEZE-FRAME EXECUTIVE SUMMARY
+       ========================================= */
+    .summary-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .summary-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .summary-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-stage);
+      transform: translateY(10px);
+      transition: transform 0.55s ease, background-color 0.3s ease;
+    }
+
+    .summary-overlay.visible .summary-card {
+      transform: translateY(0);
+    }
+
+    .summary-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-heading {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .bottleneck-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .bottleneck-box.emea {
+      border-top: 3px solid var(--text-primary);
+    }
+
+    .bottleneck-box.apac {
+      border-top: 3px solid var(--text-muted);
+    }
+
+    .bottleneck-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .bottleneck-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .bottleneck-body {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .bottleneck-stat {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* =========================================
+       DROPZONE MODAL (NDJSON MULTI-FILE LOADER)
+       ========================================= */
+    .drop-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .drop-modal.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .drop-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow-stage);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    body.drag-active .drop-card {
+      border-color: var(--text-primary);
+      transform: scale(1.015);
+    }
+
+    .drop-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .drop-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .drop-zone-box {
+      margin-top: 18px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--btn-bg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone-box:hover,
+    body.drag-active .drop-zone-box {
+      border-color: var(--text-primary);
+      background: var(--btn-bg-hover);
+    }
+
+    .drop-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 10px;
+      border-radius: 10px;
+      background: var(--btn-bg-hover);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .drop-cta {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .drop-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-pills {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--btn-bg);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.loaded {
+      background: var(--tier-low-bg);
+      border-color: var(--tier-low-fg);
+    }
+
+    .pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill.loaded .pill-dot {
+      background: var(--emerald);
+    }
+
+    .pill-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drop-error {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--pill-neg-fg);
+      background: var(--pill-neg-bg);
+      border: 1px solid var(--pill-neg-fg);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: none;
+    }
+
+    .drop-error.visible {
+      display: block;
+    }
+
+    /* Full-window drag-and-drop indicator when modal is hidden */
+    .global-drag-banner {
+      position: fixed;
+      inset: 16px;
+      z-index: 95;
+      border: 2px dashed var(--text-primary);
+      border-radius: 18px;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    body.drag-active .drop-modal.hidden~.global-drag-banner {
+      opacity: 1;
+    }
+
+    /* MapLibre overrides */
+    .maplibregl-ctrl-attrib,
+    .maplibregl-ctrl-logo {
+      display: none !important;
+    }
+
+    .deck-tooltip {
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-size: 11.5px !important;
+      background: var(--tooltip-bg) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 8px !important;
+      padding: 8px 10px !important;
+      box-shadow: var(--shadow-card) !important;
+      backdrop-filter: blur(8px) !important;
+    }
+
+    /* =========================================
+       COUNTRY SEARCH BAR
+       ========================================= */
+    .search-wrap {
+      position: relative;
+      flex: 0 1 210px;
+      min-width: 150px;
+    }
+
+    .search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.3s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      min-width: 290px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      z-index: 999;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .search-dropdown[hidden] {
+      display: none;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 7px 11px;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--btn-bg-hover);
+    }
+
+    .search-item-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+    }
+
+    .search-side-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--btn-bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-item-stats {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    /* =========================================
+       COUNTRY COMPARISON POPUP CARDS
+       ========================================= */
+    .country-popup {
+      position: absolute;
+      top: 128px;
+      /* sits just below hud-card (~118px) + gap */
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      background: var(--bg-stage);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      padding: 10px 11px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .country-popup[hidden] {
+      display: none;
+    }
+
+    .cp-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .cp-title-wrap {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .cp-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin: 0 0 2px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cp-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cp-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cp-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--btn-bg);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.15s ease;
+    }
+
+    .cp-btn:hover {
+      background: var(--btn-bg-hover);
+      color: var(--text-primary);
+    }
+
+    .cp-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .cp-metric {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cp-metric-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .cp-metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cp-metric-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+    }
+
+    .cp-intensity-pill {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .cp-intensity-pill.tier-low {
+      color: var(--tier-low-fg);
+      background: var(--tier-low-bg);
+    }
+
+    .cp-intensity-pill.tier-mid {
+      color: var(--tier-mid-fg);
+      background: var(--tier-mid-bg);
+    }
+
+    .cp-intensity-pill.tier-high {
+      color: var(--tier-high-fg);
+      background: var(--tier-high-bg);
+    }
+
+    .cp-section-title {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .cp-mix-bar {
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bar-track);
+      flex-shrink: 0;
+    }
+
+    .cp-mix-seg-clean {
+      background: var(--c-clean);
+    }
+
+    .cp-mix-seg-fossil {
+      background: var(--c-fossil);
+    }
+
+    .cp-mix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .cp-mix-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cp-mix-col-hdr {
+      font-weight: 700;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      margin-bottom: 1px;
+    }
+
+    .cp-mix-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+    }
+
+    .cp-capacity-footer {
+      margin-top: auto;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .cp-cap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .cp-cap-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cp-cap-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* clickable lb-pin */
+    .lb-pin {
+      cursor: pointer;
+    }
+
+    .lb-pin:hover {
+      opacity: 0.85;
+    }
+
+    /* Toolbar logo */
+    .toolbar-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    .toolbar-logo img {
+      height: 32px;
+      width: 32px;
+      border-radius: 7px;
+      object-fit: cover;
+      display: block;
+      filter: drop-shadow(0 1px 4px rgba(0,0,0,0.25));
+      transition: filter 0.3s ease, transform 0.2s ease;
+    }
+
+    .toolbar-logo img:hover {
+      transform: scale(1.07);
+      filter: drop-shadow(0 2px 8px rgba(56,189,248,0.45));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="workspace">
+    <!-- External Controls (Outside the Capture Stage) -->
+    <div id="external-controls" class="external-controls">
+      <!-- Brand Logo -->
+      <div class="toolbar-logo" title="Grid Telemetry">
+        <img src="logo.png" alt="Grid Telemetry Logo" />
+      </div>
+      <div class="ctrl-group">
+        <button id="btn-play" class="btn btn-primary" disabled>
+          <span id="play-icon">▶</span>
+          <span id="play-label">Play</span>
+        </button>
+        <button id="btn-restart" class="btn" disabled>↺ Restart (2015)</button>
+      </div>
+
+      <div class="scrubber-wrap">
+        <span id="scrubber-year" class="scrubber-label">2015</span>
+        <input id="scrubber" class="scrubber" type="range" min="2015" max="2026.99" step="0.01" value="2015" disabled />
+        <span class="scrubber-label" style="text-align:right;">2026</span>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="speed-group" role="group" aria-label="Playback Speed">
+          <button class="speed-btn" data-speed="0.5">0.5x</button>
+          <button class="speed-btn active" data-speed="1">1x</button>
+          <button class="speed-btn" data-speed="1.5">1.5x</button>
+        </div>
+        <div class="theme-seg" role="group" aria-label="Theme">
+          <button class="theme-btn active" data-theme-btn="parchment">☀</button>
+          <button class="theme-btn" data-theme-btn="twilight">☾</button>
+        </div>
+        <button id="btn-aspect" class="btn">Aspect: 16:9</button>
+        <button id="btn-reload" class="btn">Reload Data</button>
+        <!-- Country Search Bar -->
+        <div class="search-wrap">
+          <input id="country-search" class="search-input" type="text" placeholder="🔍 Search country ..."
+            autocomplete="off" aria-label="Search country" />
+          <div id="search-dropdown" class="search-dropdown" hidden role="listbox" aria-label="Country search results">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Capture Stage (Default 16:9 1280x720 | toggle 4:5 1080x1350) -->
+    <div id="stage" class="stage">
+      <header class="stage-header">
+        <div class="title-block">
+          <div class="eyebrow">3D Geospatial Grid Telemetry</div>
+          <h1 class="stage-title">Two Transitions, One Grid Physics: EMEA vs. APAC</h1>
+        </div>
+        <p class="stage-subtitle">Grid Carbon Intensity (gCO₂/kWh) &amp; New Utility Capacity (2015–2026)</p>
+      </header>
+
+      <div class="triptych">
+        <!-- Left: EMEA leaderboard -->
+        <aside class="board board-emea">
+          <!-- EMEA Country Comparison Popup -->
+          <div id="popup-emea" class="country-popup" hidden aria-label="EMEA country details">
+            <div class="cp-header">
+              <div class="cp-title-wrap">
+                <p class="cp-title" id="cp-emea-title">—</p>
+                <span class="cp-tag" id="cp-emea-tag">EMEA · ← Left</span>
+              </div>
+              <div class="cp-actions">
+                <button class="cp-btn" id="cp-emea-reset" title="Reset EMEA map view">⌖ Reset</button>
+                <button class="cp-btn" id="cp-emea-close" aria-label="Close EMEA country panel">✕</button>
+              </div>
+            </div>
+            <div class="cp-metrics">
+              <div class="cp-metric">
+                <span class="cp-metric-label">Clean Share</span>
+                <span class="cp-metric-val" id="cp-emea-clean">—</span>
+                <span class="cp-metric-sub" id="cp-emea-clean-delta">vs 2015</span>
+              </div>
+              <div class="cp-metric">
+                <span class="cp-metric-label">Intensity</span>
+                <span class="cp-metric-val"><span id="cp-emea-gco2" class="cp-intensity-pill">—</span></span>
+                <span class="cp-metric-sub">gCO₂/kWh</span>
+              </div>
+              <div class="cp-metric">
+                <span class="cp-metric-label">Demand</span>
+                <span class="cp-metric-val" id="cp-emea-demand">—</span>
+                <span class="cp-metric-sub" id="cp-emea-demand-delta">vs 2015</span>
+              </div>
+            </div>
+            <div class="cp-section-title">Generation Mix</div>
+            <div class="cp-mix-bar">
+              <div class="cp-mix-seg-clean" id="cp-emea-mix-clean" style="width:0%"></div>
+              <div class="cp-mix-seg-fossil" id="cp-emea-mix-fossil" style="width:0%"></div>
+            </div>
+            <div class="cp-mix-grid">
+              <div class="cp-mix-col">
+                <div class="cp-mix-col-hdr">⚡ Clean TWh</div>
+                <div class="cp-mix-row"><span>Solar</span><span id="cp-emea-solar">—</span></div>
+                <div class="cp-mix-row"><span>Wind</span><span id="cp-emea-wind">—</span></div>
+                <div class="cp-mix-row"><span>Hydro</span><span id="cp-emea-hydro">—</span></div>
+                <div class="cp-mix-row"><span>Nuclear</span><span id="cp-emea-nuclear">—</span></div>
+                <div class="cp-mix-row"><span>Other</span><span id="cp-emea-other-clean">—</span></div>
+              </div>
+              <div class="cp-mix-col">
+                <div class="cp-mix-col-hdr">🔥 Fossil TWh</div>
+                <div class="cp-mix-row"><span>Coal</span><span id="cp-emea-coal">—</span></div>
+                <div class="cp-mix-row"><span>Gas</span><span id="cp-emea-gas">—</span></div>
+                <div class="cp-mix-row"><span>Oil</span><span id="cp-emea-oil">—</span></div>
+              </div>
+            </div>
+            <div class="cp-section-title">New Capacity 2015–<span class="cp-year-label">2015</span></div>
+            <div class="cp-capacity-footer">
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">Added (MW)</span>
+                <span class="cp-cap-val" id="cp-emea-added-mw">—</span>
+              </div>
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">+Storage (#)</span>
+                <span class="cp-cap-val" id="cp-emea-storage-count">—</span>
+              </div>
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">Fossil (MW)</span>
+                <span class="cp-cap-val" id="cp-emea-fossil-mw">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-card hud-emea">
+            <div class="hud-header">
+              <div class="hud-region-tag">
+                <span class="region-dot emea"></span>
+                <span>EMEA Grid</span>
+              </div>
+              <span class="hud-subtag">Europe, Mid. East &amp; Africa</span>
+            </div>
+            <div class="hud-metrics">
+              <div class="metric">
+                <span class="metric-label">Clean Share</span>
+                <span class="metric-value"><span id="hud-emea-clean">—</span><span class="metric-unit">%</span></span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Intensity</span>
+                <span class="metric-value"><span id="hud-emea-gco2">—</span><span
+                    class="metric-unit">g/kWh</span></span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Demand</span>
+                <span class="metric-value"><span id="hud-emea-demand">—</span><span
+                    class="metric-unit">TWh</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="leaderboard">
+            <div class="lb-title">Top EMEA Transition Movers</div>
+            <div class="lb-controls">
+              <div class="lb-axis" title="Total low-carbon generation: Hydro + Nuclear + Wind + Solar + Bio">Total Clean
+                Share (%)</div>
+              <div class="lb-mode" data-lb-mode-group="EMEA" role="group" aria-label="EMEA leaderboard filter">
+                <button class="lb-mode-btn active" data-mode="major">Major Grids</button>
+                <button class="lb-mode-btn" data-mode="leaders">Clean % Leaders</button>
+              </div>
+            </div>
+            <div id="lb-emea" class="lb-rows"></div>
+          </div>
+        </aside>
+
+        <!-- Center: stacked maps -->
+        <section class="center-col">
+          <div class="map-pane">
+            <div id="map-emea" class="map-canvas"></div>
+            <div class="map-tag"><span class="region-dot emea"></span>EMEA Transition</div>
+          </div>
+          <div class="map-pane">
+            <div id="map-apac" class="map-canvas"></div>
+            <div class="map-tag"><span class="region-dot apac"></span>APAC Transition</div>
+          </div>
+          <div class="year-divider">
+            <span class="year-caption">Year</span>
+            <span id="year-counter" class="year-value">2015</span>
+          </div>
+        </section>
+
+        <!-- Right: APAC leaderboard -->
+        <aside class="board board-apac">
+          <!-- APAC Country Comparison Popup -->
+          <div id="popup-apac" class="country-popup" hidden aria-label="APAC country details">
+            <div class="cp-header">
+              <div class="cp-title-wrap">
+                <p class="cp-title" id="cp-apac-title">—</p>
+                <span class="cp-tag" id="cp-apac-tag">APAC · Right →</span>
+              </div>
+              <div class="cp-actions">
+                <button class="cp-btn" id="cp-apac-reset" title="Reset APAC map view">⌖ Reset</button>
+                <button class="cp-btn" id="cp-apac-close" aria-label="Close APAC country panel">✕</button>
+              </div>
+            </div>
+            <div class="cp-metrics">
+              <div class="cp-metric">
+                <span class="cp-metric-label">Clean Share</span>
+                <span class="cp-metric-val" id="cp-apac-clean">—</span>
+                <span class="cp-metric-sub" id="cp-apac-clean-delta">vs 2015</span>
+              </div>
+              <div class="cp-metric">
+                <span class="cp-metric-label">Intensity</span>
+                <span class="cp-metric-val"><span id="cp-apac-gco2" class="cp-intensity-pill">—</span></span>
+                <span class="cp-metric-sub">gCO₂/kWh</span>
+              </div>
+              <div class="cp-metric">
+                <span class="cp-metric-label">Demand</span>
+                <span class="cp-metric-val" id="cp-apac-demand">—</span>
+                <span class="cp-metric-sub" id="cp-apac-demand-delta">vs 2015</span>
+              </div>
+            </div>
+            <div class="cp-section-title">Generation Mix</div>
+            <div class="cp-mix-bar">
+              <div class="cp-mix-seg-clean" id="cp-apac-mix-clean" style="width:0%"></div>
+              <div class="cp-mix-seg-fossil" id="cp-apac-mix-fossil" style="width:0%"></div>
+            </div>
+            <div class="cp-mix-grid">
+              <div class="cp-mix-col">
+                <div class="cp-mix-col-hdr">⚡ Clean TWh</div>
+                <div class="cp-mix-row"><span>Solar</span><span id="cp-apac-solar">—</span></div>
+                <div class="cp-mix-row"><span>Wind</span><span id="cp-apac-wind">—</span></div>
+                <div class="cp-mix-row"><span>Hydro</span><span id="cp-apac-hydro">—</span></div>
+                <div class="cp-mix-row"><span>Nuclear</span><span id="cp-apac-nuclear">—</span></div>
+                <div class="cp-mix-row"><span>Other</span><span id="cp-apac-other-clean">—</span></div>
+              </div>
+              <div class="cp-mix-col">
+                <div class="cp-mix-col-hdr">🔥 Fossil TWh</div>
+                <div class="cp-mix-row"><span>Coal</span><span id="cp-apac-coal">—</span></div>
+                <div class="cp-mix-row"><span>Gas</span><span id="cp-apac-gas">—</span></div>
+                <div class="cp-mix-row"><span>Oil</span><span id="cp-apac-oil">—</span></div>
+              </div>
+            </div>
+            <div class="cp-section-title">New Capacity 2015–<span class="cp-year-label">2015</span></div>
+            <div class="cp-capacity-footer">
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">Added (MW)</span>
+                <span class="cp-cap-val" id="cp-apac-added-mw">—</span>
+              </div>
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">+Storage (#)</span>
+                <span class="cp-cap-val" id="cp-apac-storage-count">—</span>
+              </div>
+              <div class="cp-cap-item">
+                <span class="cp-cap-label">Fossil (MW)</span>
+                <span class="cp-cap-val" id="cp-apac-fossil-mw">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-card hud-apac">
+            <div class="hud-header">
+              <div class="hud-region-tag">
+                <span class="region-dot apac"></span>
+                <span>APAC Grid</span>
+              </div>
+              <span class="hud-subtag">Asia-Pacific</span>
+            </div>
+            <div class="hud-metrics">
+              <div class="metric">
+                <span class="metric-label">Clean Share</span>
+                <span class="metric-value"><span id="hud-apac-clean">—</span><span class="metric-unit">%</span></span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Intensity</span>
+                <span class="metric-value"><span id="hud-apac-gco2">—</span><span
+                    class="metric-unit">g/kWh</span></span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Demand</span>
+                <span class="metric-value"><span id="hud-apac-demand">—</span><span
+                    class="metric-unit">TWh</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="leaderboard">
+            <div class="lb-title">Top APAC Transition Movers</div>
+            <div class="lb-controls">
+              <div class="lb-axis" title="Total low-carbon generation: Hydro + Nuclear + Wind + Solar + Bio">Total Clean
+                Share (%)</div>
+              <div class="lb-mode" data-lb-mode-group="APAC" role="group" aria-label="APAC leaderboard filter">
+                <button class="lb-mode-btn active" data-mode="major">Major Grids</button>
+                <button class="lb-mode-btn" data-mode="leaders">Clean % Leaders</button>
+              </div>
+            </div>
+            <div id="lb-apac" class="lb-rows"></div>
+            <div id="lb-pin-apac" class="lb-pin" hidden></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Footer Legend -->
+      <footer class="stage-footer">
+        <div class="legend-items">
+          <div class="legend-group">
+            <span class="legend-group-label">3D Needles (2015–26 MW):</span>
+            <span class="legend-item"><span class="swatch clean"></span>Clean (Solar, Wind, Hydro, Nuclear,
+              Bio/Geo)</span>
+            <span class="legend-item"><span class="swatch storage"></span>Clean + Storage</span>
+            <span class="legend-item"><span class="swatch fossil"></span>Fossil (Coal, Oil/Gas)</span>
+          </div>
+          <span class="legend-divider"></span>
+          <div class="legend-group">
+            <span class="legend-group-label">Country Fill:</span>
+            <span class="legend-item"><span class="swatch square low"></span>≤150g</span>
+            <span class="legend-item"><span class="swatch square high"></span>≥650 gCO₂/kWh</span>
+          </div>
+        </div>
+        <div class="attribution">
+          <span>Clean = Renewables + Nuclear • Data: GEM &amp; Ember (CC BY 4.0)</span>
+          <span class="info-wrap">
+            <span class="info-badge" tabindex="0" aria-label="Methodology">ⓘ</span>
+            <div class="info-pop" role="tooltip">
+              <div class="info-pop-title">Methodology</div>
+              <p><strong>Clean Generation (Ember):</strong> Solar, Wind, Hydro, Nuclear, Bioenergy &amp; Geothermal.</p>
+              <p><strong>3D Needles (GEM GIPT):</strong> Utility-scale capacity (≥10 MW) commissioned or under
+                construction from 2015–2026.</p>
+              <p><strong>Intensity (Ember):</strong> Demand-weighted grid carbon intensity (gCO₂e/kWh), with 2024/2025
+                values carried forward where 2026 annual national reporting is pending.</p>
+            </div>
+          </span>
+        </div>
+      </footer>
+
+      <!-- 2026 Freeze-Frame Overlay -->
+      <div id="summary-overlay" class="summary-overlay">
+        <div class="summary-card">
+          <div class="summary-kicker">2026 Grid Physics Diagnosis</div>
+          <h2 class="summary-heading">Same Clean Economics, Opposite System Bottlenecks</h2>
+          <div class="summary-grid">
+            <div class="bottleneck-box emea">
+              <div class="bottleneck-tag">EMEA Prescription</div>
+              <div class="bottleneck-title">EMEA's Flexibility Bottleneck</div>
+              <p class="bottleneck-body">
+                Flat structural electricity demand meets midday solar saturation, triggering negative pricing and
+                curtailment. Decarbonizing the final miles now depends on utility-scale <strong>BESS</strong>,
+                interconnectors, and flexible demand shifting.
+              </p>
+              <div class="bottleneck-stat">
+                <span>2026 Clean / Intensity</span>
+                <span id="summary-emea-stat">—</span>
+              </div>
+            </div>
+
+            <div class="bottleneck-box apac">
+              <div class="bottleneck-tag">APAC Prescription</div>
+              <div class="bottleneck-title">APAC's Demand-Velocity Bottleneck</div>
+              <p class="bottleneck-body">
+                A <strong>74.5% clean construction pipeline</strong> is racing against booming industrial,
+                electrification, and AI data-center load growth—forcing grids to scale renewables and firm capacity
+                simultaneously just to bend absolute emissions.
+              </p>
+              <div class="bottleneck-stat">
+                <span>2026 Clean / Intensity</span>
+                <span id="summary-apac-stat">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button id="btn-inspect-2026" class="btn">Inspect 2026 Map</button>
+            <button id="btn-replay-2026" class="btn btn-primary">↺ Replay 2015–2026</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-Side Multi-File NDJSON Loader Modal -->
+  <div id="drop-modal" class="drop-modal">
+    <div class="drop-card">
+      <h2 class="drop-title">Load Energy Transition Datasets</h2>
+      <p class="drop-desc">
+        Drop all three local NDJSON files anywhere on this window—or click below to select them together. Files are
+        parsed in-memory and auto-classified by schema.
+      </p>
+
+      <div id="drop-zone-box" class="drop-zone-box">
+        <input id="file-input" type="file" multiple accept=".ndjson,.json,.txt" hidden />
+        <div class="drop-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <div class="drop-cta">Drop your 3 NDJSON files here, or click to browse</div>
+        <div class="drop-sub">Accepts .ndjson, .json, .txt (auto-detects Blanket, HUD &amp; Assets)</div>
+      </div>
+
+      <div class="status-pills">
+        <div id="pill-blanket" class="status-pill">
+          <div class="pill-top">
+            <span>Blanket</span>
+            <span class="pill-dot"></span>
+          </div>
+          <div id="meta-blanket" class="pill-meta">iso3 + gco2_per_kwh</div>
+        </div>
+
+        <div id="pill-hud" class="status-pill">
+          <div class="pill-top">
+            <span>HUD</span>
+            <span class="pill-dot"></span>
+          </div>
+          <div id="meta-hud" class="pill-meta">weighted_gco2_per_kwh</div>
+        </div>
+
+        <div id="pill-assets" class="status-pill">
+          <div class="pill-top">
+            <span>Assets</span>
+            <span class="pill-dot"></span>
+          </div>
+          <div id="meta-assets" class="pill-meta">lat + lon</div>
+        </div>
+      </div>
+
+      <div id="drop-error" class="drop-error"></div>
+    </div>
+  </div>
+
+  <div class="global-drag-banner">Drop NDJSON files to reload datasets</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. CONSTANTS & CONFIGURATION
+      // =========================================================
+      const COUNTRIES_GEOJSON_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson';
+
+      const VIEWPORTS = {
+        EMEA: { center: [20, 41], zoom: 2.55, pitch: 45, bearing: -8, driftDir: 1 },
+        APAC: { center: [104, 24], zoom: 2.50, pitch: 45, bearing: 10, driftDir: -1 }
+      };
+
+      const THEMES = {
+        parchment: {
+          basemap: 'https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json',
+          ramp: { low: [15, 118, 110, 145], mid: [217, 160, 91, 125], high: [180, 65, 50, 145] },
+          border: [15, 118, 110, 140],
+          assets: { clean: [2, 132, 199, 235], storage: [126, 34, 206, 245], fossil: [217, 70, 35, 220] }
+        },
+        twilight: {
+          basemap: 'https://basemaps.cartocdn.com/gl/dark-matter-nolabels-gl-style/style.json',
+          ramp: { low: [13, 148, 136, 150], mid: [49, 46, 129, 135], high: [112, 26, 52, 145] },
+          border: [148, 163, 184, 90],
+          assets: { clean: [56, 189, 248, 240], storage: [192, 132, 252, 250], fossil: [251, 146, 60, 220] }
+        }
+      };
+
+      const MIN_YEAR = 2015;
+      const MAX_YEAR_END = 2026.99; // Gives 2026 a full year for column growth before freeze
+      const BASE_YEARS_PER_SEC = 0.58; // ~20.7s full run at 1x
+      const BEARING_DRIFT_DEG_PER_SEC = 0.75;
+
+      const COLORS = {
+        TRANSPARENT: [0, 0, 0, 0],
+        BORDER_INACTIVE: [0, 0, 0, 0]
+      };
+
+      const CLEAN_KEYWORDS = [
+        'utility-scale solar',
+        'solar',
+        'wind',
+        'hydropower',
+        'hydro',
+        'nuclear',
+        'bioenergy',
+        'geothermal'
+      ];
+
+      // =========================================================
+      // 2. APPLICATION STATE
+      // =========================================================
+      const state = {
+        countriesGeoJson: null,
+        datasets: {
+          country_blanket: null, // Map<region, Map<year, Map<iso3, row>>>
+          regional_hud: null,    // Map<region, Map<year, row>>
+          asset_spikes: null     // { EMEA: Array, APAC: Array }
+        },
+        dataVersion: 0,
+        currentYear: MIN_YEAR,
+        isPlaying: false,
+        speed: 1,
+        aspect: '16:9',
+        theme: 'parchment',
+        summaryShownForRun: false,
+        lastFrameTs: null,
+        rafId: null,
+        selected: { EMEA: null, APAC: null },
+        filteredAssetCache: {
+          EMEA: { year: null, version: -1, items: [] },
+          APAC: { year: null, version: -1, items: [] }
+        }
+      };
+
+      // =========================================================
+      // 3. DOM REFERENCES
+      // =========================================================
+      const dom = {
+        stage: document.getElementById('stage'),
+        controls: document.getElementById('external-controls'),
+        btnPlay: document.getElementById('btn-play'),
+        playIcon: document.getElementById('play-icon'),
+        playLabel: document.getElementById('play-label'),
+        btnRestart: document.getElementById('btn-restart'),
+        btnAspect: document.getElementById('btn-aspect'),
+        btnReload: document.getElementById('btn-reload'),
+        scrubber: document.getElementById('scrubber'),
+        scrubberYear: document.getElementById('scrubber-year'),
+        yearCounter: document.getElementById('year-counter'),
+        speedBtns: document.querySelectorAll('.speed-btn'),
+        lbEmea: document.getElementById('lb-emea'),
+        lbApac: document.getElementById('lb-apac'),
+
+        hudEmeaClean: document.getElementById('hud-emea-clean'),
+        hudEmeaGco2: document.getElementById('hud-emea-gco2'),
+        hudEmeaDemand: document.getElementById('hud-emea-demand'),
+        hudApacClean: document.getElementById('hud-apac-clean'),
+        hudApacGco2: document.getElementById('hud-apac-gco2'),
+        hudApacDemand: document.getElementById('hud-apac-demand'),
+
+        summaryOverlay: document.getElementById('summary-overlay'),
+        summaryEmeaStat: document.getElementById('summary-emea-stat'),
+        summaryApacStat: document.getElementById('summary-apac-stat'),
+        btnInspect2026: document.getElementById('btn-inspect-2026'),
+        btnReplay2026: document.getElementById('btn-replay-2026'),
+
+        dropModal: document.getElementById('drop-modal'),
+        dropZoneBox: document.getElementById('drop-zone-box'),
+        fileInput: document.getElementById('file-input'),
+        dropError: document.getElementById('drop-error'),
+        pillBlanket: document.getElementById('pill-blanket'),
+        pillHud: document.getElementById('pill-hud'),
+        pillAssets: document.getElementById('pill-assets'),
+        metaBlanket: document.getElementById('meta-blanket'),
+        metaHud: document.getElementById('meta-hud'),
+        metaAssets: document.getElementById('meta-assets')
+      };
+
+      // =========================================================
+      // 4. HELPERS (COLOR, GEOJSON ISO, CLASSIFICATION)
+      // =========================================================
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getFeatureIso3(feature) {
+        const p = feature && feature.properties ? feature.properties : {};
+        const iso = p.ISO_A3 && p.ISO_A3 !== '-99' ? p.ISO_A3 : null;
+        return String(iso || p.ADM0_A3 || p.ISO_A3_EH || '').trim().toUpperCase();
+      }
+
+      function lerpColor(c1, c2, t) {
+        return [
+          Math.round(c1[0] + (c2[0] - c1[0]) * t),
+          Math.round(c1[1] + (c2[1] - c1[1]) * t),
+          Math.round(c1[2] + (c2[2] - c1[2]) * t),
+          Math.round(c1[3] + (c2[3] - c1[3]) * t)
+        ];
+      }
+
+      function currentTheme() {
+        return THEMES[state.theme] || THEMES.parchment;
+      }
+
+      // Ramp: <=150 low -> 350 mid -> >=650 high (colors come from the active theme)
+      function intensityToColor(gco2) {
+        if (gco2 == null || Number.isNaN(gco2)) return COLORS.TRANSPARENT;
+        const { low, mid, high } = currentTheme().ramp;
+        const g = Math.max(150, Math.min(650, gco2));
+        if (g <= 350) return lerpColor(low, mid, (g - 150) / 200);
+        return lerpColor(mid, high, (g - 350) / 300);
+      }
+
+      // Returns 'clean' | 'storage' | 'fossil' (theme-independent)
+      function classifyAssetKind(row) {
+        const tech = String(
+          row.energy_type ?? row.technology ?? row.fuel_type ?? row.type ?? row.fuel ?? row.asset_type ?? row.category ?? ''
+        ).trim().toLowerCase();
+
+        const hasStorage = String(row.associated_storage ?? '').trim().toLowerCase() === 'yes';
+        const isClean = CLEAN_KEYWORDS.some((kw) => tech === kw || tech.includes(kw));
+
+        if (isClean) return hasStorage ? 'storage' : 'clean';
+        return 'fossil';
+      }
+
+      function classifyAssetColor(row) {
+        return currentTheme().assets[classifyAssetKind(row)];
+      }
+
+      function getGrowthFactor(asset, currentYear) {
+        // Smoothly grow from 0 -> 1 over the first year after start_year
+        const elapsed = currentYear - asset.start_year;
+        if (elapsed >= 1) return 1;
+        if (elapsed <= 0) return 0.04;
+        // Slight ease-out curve for crisp emergence
+        return 0.04 + 0.96 * (1 - Math.pow(1 - elapsed, 2));
+      }
+
+      function getFilteredAssets(region, floorYear) {
+        const cache = state.filteredAssetCache[region];
+        if (cache.year === floorYear && cache.version === state.dataVersion) {
+          return cache.items;
+        }
+        const source = state.datasets.asset_spikes?.[region] || [];
+        const items = source.filter(
+          (d) => d.start_year >= 2015 && d.start_year <= floorYear && (d.retired_year == null || d.retired_year > floorYear)
+        );
+        cache.year = floorYear;
+        cache.version = state.dataVersion;
+        cache.items = items;
+        return items;
+      }
+
+      // =========================================================
+      // 5. MAP & DECK.GL INITIALIZATION
+      // =========================================================
+      const {
+        MapboxOverlay,
+        GeoJsonLayer,
+        ColumnLayer,
+        AmbientLight,
+        DirectionalLight,
+        LightingEffect
+      } = deck;
+
+      function createLightingEffect() {
+        return new LightingEffect({
+          ambientLight: new AmbientLight({ color: [255, 255, 255], intensity: 1.35 }),
+          directionalLight: new DirectionalLight({
+            color: [230, 244, 255],
+            intensity: 1.75,
+            direction: [-1, -2, -3]
+          })
+        });
+      }
+
+      function createMapAndOverlay(containerId, region) {
+        const vp = VIEWPORTS[region];
+        const map = new maplibregl.Map({
+          container: containerId,
+          style: currentTheme().basemap,
+          center: vp.center,
+          zoom: vp.zoom,
+          pitch: vp.pitch,
+          bearing: vp.bearing,
+          attributionControl: false,
+          antialias: true
+        });
+
+        const overlay = new MapboxOverlay({
+          interleaved: false,
+          effects: [createLightingEffect()],
+          layers: [],
+          getTooltip: ({ object, layer }) => {
+            if (!object || !layer) return null;
+            if (layer.id.startsWith('blanket-')) {
+              const iso = getFeatureIso3(object);
+              const floorYear = Math.floor(state.currentYear);
+              const rec = state.datasets.country_blanket?.get(region)?.get(floorYear)?.get(iso);
+              if (!rec) return null;
+              const name = rec.country_name || object.properties?.ADMIN || object.properties?.NAME || iso;
+              const cleanPct = Number.isFinite(Number(rec.clean_share_pct))
+                ? `<div style="color:var(--text-secondary);">Clean Share: ${Number(rec.clean_share_pct).toFixed(1)}%</div>`
+                : '';
+              return {
+                html: `
+                  <div style="font-weight:700;margin-bottom:2px;">${escapeHtml(name)} (${escapeHtml(iso)})</div>
+                  <div>Carbon Intensity: <strong>${Math.round(rec.gco2_per_kwh)} gCO₂/kWh</strong></div>
+                  ${cleanPct}
+                  <div style="color:var(--text-secondary);font-size:10.5px;">Year: ${floorYear}</div>
+                `,
+                className: 'deck-tooltip'
+              };
+            }
+            if (layer.id.startsWith('assets-')) {
+              const name = object.name || 'Power Asset';
+              const tech = object.techLabel || 'Capacity';
+              const storage = object.associated_storage === 'yes' ? ' • +Storage' : '';
+              const locationSub =
+                object.country_name && object.country_name !== name
+                  ? object.country_name
+                  : object.subregion || '';
+              const statusText = object.status
+                ? `<div>Status: <strong>${escapeHtml(object.status)}</strong></div>`
+                : '';
+              const coordsText =
+                Array.isArray(object.position) && object.position.length === 2
+                  ? `<div style="color:var(--text-secondary);font-size:10.5px;">Coords: ${object.position[1].toFixed(3)}, ${object.position[0].toFixed(3)}</div>`
+                  : '';
+              return {
+                html: `
+                  <div style="font-weight:700;margin-bottom:2px;">${escapeHtml(name)}</div>
+                  <div>${escapeHtml(tech)}${escapeHtml(storage)}</div>
+                  ${locationSub ? `<div style="color:var(--text-secondary);">${escapeHtml(locationSub)}</div>` : ''}
+                  <div>Capacity: <strong>${Math.round(object.capacity_mw).toLocaleString()} MW</strong></div>
+                  ${statusText}
+                  <div style="color:var(--text-secondary);font-size:10.5px;">Online: ${object.start_year}${object.retired_year ? '–' + object.retired_year : ''}</div>
+                  ${coordsText}
+                `,
+                className: 'deck-tooltip'
+              };
+            }
+            return null;
+          }
+        });
+
+        const viewState = { map, overlay, mapLoaded: false };
+
+        // Re-render deck layers whenever a new basemap style finishes loading (theme switch).
+        // MapboxOverlay (non-interleaved) lives in its own canvas, so it survives setStyle.
+        map.on('style.load', () => {
+          if (viewState.mapLoaded) renderRegionLayers(region);
+        });
+
+        map.on('load', () => {
+          viewState.mapLoaded = true;
+          map.addControl(overlay);
+          renderRegionLayers(region);
+        });
+
+        return viewState;
+      }
+
+      const emeaView = createMapAndOverlay('map-emea', 'EMEA');
+      const apacView = createMapAndOverlay('map-apac', 'APAC');
+
+      function buildLayersForRegion(region) {
+        const floorYear = Math.min(2026, Math.floor(state.currentYear));
+        const layers = [];
+
+        // Layer 1: GeoJsonLayer — Country Carbon Intensity Blanket
+        if (state.countriesGeoJson) {
+          const regionYearMap = state.datasets.country_blanket?.get(region)?.get(floorYear) || null;
+          const selectedIso = state.selected[region];
+          layers.push(
+            new GeoJsonLayer({
+              id: `blanket-${region}`,
+              data: state.countriesGeoJson,
+              pickable: true,
+              stroked: true,
+              filled: true,
+              extruded: false,
+              lineWidthMinPixels: 1.1,
+              getFillColor: (f) => {
+                if (!regionYearMap) return COLORS.TRANSPARENT;
+                const iso = getFeatureIso3(f);
+                const rec = regionYearMap.get(iso);
+                return rec ? intensityToColor(rec.gco2_per_kwh) : COLORS.TRANSPARENT;
+              },
+              getLineColor: (f) => {
+                if (!regionYearMap) return COLORS.BORDER_INACTIVE;
+                const iso = getFeatureIso3(f);
+                if (selectedIso && iso === selectedIso) {
+                  // Accent highlight stroke
+                  return state.theme === 'twilight' ? [56, 189, 248, 255] : [2, 132, 199, 255];
+                }
+                return regionYearMap.has(iso) ? currentTheme().border : COLORS.BORDER_INACTIVE;
+              },
+              getLineWidth: (f) => {
+                const iso = getFeatureIso3(f);
+                return selectedIso && iso === selectedIso ? 2.2 : 1.1;
+              },
+              lineWidthUnits: 'pixels',
+              onClick: (info) => {
+                if (!info.object) return;
+                const iso = getFeatureIso3(info.object);
+                if (!iso) return;
+                // Check this iso is in this region's dataset
+                const rec = state.datasets.country_blanket?.get(region)?.get(floorYear)?.get(iso);
+                if (!rec) return;
+                selectCountry(region, iso);
+              },
+              transitions: {
+                getFillColor: 350
+              },
+              updateTriggers: {
+                getFillColor: [floorYear, state.dataVersion, state.theme],
+                getLineColor: [floorYear, state.dataVersion, state.theme, state.selected[region]],
+                getLineWidth: [state.selected[region]]
+              }
+            })
+          );
+        }
+
+        // Layer 2: ColumnLayer — 3D Extruded Power Assets
+        if (state.datasets.asset_spikes) {
+          const filtered = getFilteredAssets(region, floorYear);
+          layers.push(
+            new ColumnLayer({
+              id: `assets-${region}`,
+              data: filtered,
+              diskResolution: 6,
+              radius: 5200,
+              extruded: true,
+              pickable: true,
+              elevationScale: 105,
+              getPosition: (d) => d.position,
+              getFillColor: (d) => currentTheme().assets[d.kind],
+              getElevation: (d) => d.baseElevation * getGrowthFactor(d, state.currentYear),
+              updateTriggers: {
+                getFillColor: [state.theme],
+                getElevation: [state.currentYear, state.dataVersion]
+              }
+            })
+          );
+        }
+
+        return layers;
+      }
+
+      function renderRegionLayers(region) {
+        const view = region === 'EMEA' ? emeaView : apacView;
+        if (!view.mapLoaded) return;
+        view.overlay.setProps({ layers: buildLayersForRegion(region) });
+      }
+
+      function renderAll() {
+        renderRegionLayers('EMEA');
+        renderRegionLayers('APAC');
+        updateHudAndHeader();
+        updateAllPopups();
+      }
+
+      // Fetch Natural Earth 110m countries GeoJSON immediately
+      fetch(COUNTRIES_GEOJSON_URL)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((geojson) => {
+          state.countriesGeoJson = geojson;
+          renderAll();
+        })
+        .catch((err) => {
+          console.error('Failed to load Natural Earth 110m GeoJSON:', err);
+        });
+
+      // =========================================================
+      // 6. HUD & EDITORIAL CHROME UPDATES
+      // =========================================================
+      function formatHudValues(hudRow) {
+        if (!hudRow) return { clean: '—', gco2: '—', demand: '—' };
+        const clean = Number(hudRow.regional_clean_share_pct);
+        const gco2 = Number(hudRow.weighted_gco2_per_kwh);
+        const demand = Number(hudRow.regional_demand_twh);
+        return {
+          clean: Number.isFinite(clean) ? clean.toFixed(1) : '—',
+          gco2: Number.isFinite(gco2) ? Math.round(gco2).toLocaleString() : '—',
+          demand: Number.isFinite(demand) ? Math.round(demand).toLocaleString() : '—'
+        };
+      }
+
+      // =========================================================
+      // 6b. COUNTRY LEADERBOARDS (TOP 8 TRANSITION MOVERS)
+      // =========================================================
+      const LB_SIZE = 8;
+      const LB_MIN_DEMAND_TWH = 5;
+      const LEADERBOARD = {
+        EMEA: { codes: ['FRA', 'DNK', 'ESP', 'GBR', 'DEU', 'NLD', 'ITA', 'POL'], el: dom.lbEmea, showDemand: false },
+        APAC: { codes: ['PAK', 'VNM', 'CHN', 'KOR', 'AUS', 'JPN', 'IND', 'IDN'], el: dom.lbApac, showDemand: true }
+      };
+      const lbRefs = { EMEA: [], APAC: [] };
+      const lbMode = { EMEA: 'major', APAC: 'major' }; // 'major' | 'leaders'
+      const lbPinApac = document.getElementById('lb-pin-apac');
+
+      function intensityTierClass(gco2) {
+        if (gco2 < 200) return 'tier-low';
+        if (gco2 <= 450) return 'tier-mid';
+        return 'tier-high';
+      }
+
+      function buildLeaderboards() {
+        for (const [region, cfg] of Object.entries(LEADERBOARD)) {
+          cfg.el.innerHTML = '';
+          lbRefs[region] = Array.from({ length: LB_SIZE }, (_, i) => {
+            const row = document.createElement('div');
+            row.className = 'lb-row';
+            row.style.cursor = 'pointer';
+            row.setAttribute('role', 'button');
+            row.setAttribute('tabindex', '0');
+            row.innerHTML = `
+              <div class="lb-top">
+                <span class="lb-name">${escapeHtml(cfg.codes[i] || '—')}</span>
+                <span class="lb-val">—</span>
+                ${cfg.showDemand ? '' : '<span class="lb-pill">—</span>'}
+              </div>
+              <div class="lb-track"><div class="lb-fill"></div></div>
+              <div class="lb-sub">
+                <span class="lb-gco2">— g/kWh</span>
+                ${cfg.showDemand ? '<span class="lb-pill demand">—</span>' : ''}
+              </div>`;
+            // Store iso3 & region on the element for click handler
+            row.dataset.region = region;
+            row.dataset.iso3 = cfg.codes[i] || '';
+            cfg.el.appendChild(row);
+            const ref = {
+              row,
+              nameEl: row.querySelector('.lb-name'),
+              valEl: row.querySelector('.lb-val'),
+              fillEl: row.querySelector('.lb-fill'),
+              gcoEl: row.querySelector('.lb-gco2'),
+              pillEl: row.querySelector('.lb-pill')
+            };
+            // Click on a leaderboard row → selectCountry
+            row.addEventListener('click', () => {
+              const iso = row.dataset.iso3;
+              if (iso) selectCountry(region, iso);
+            });
+            row.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const iso = row.dataset.iso3;
+                if (iso) selectCountry(region, iso);
+              }
+            });
+            return ref;
+          });
+        }
+      }
+
+      // Pick which 8 countries to show for a region in the current mode
+      function selectLeaderboardIsos(region, cur) {
+        const cfg = LEADERBOARD[region];
+        if (!cur) return cfg.codes.slice();
+        const cleanOf = (iso) => {
+          const v = Number(cur.get(iso)?.clean_share_pct);
+          return Number.isFinite(v) ? v : -1;
+        };
+        if (lbMode[region] === 'leaders') {
+          return [...cur.entries()]
+            .filter(([, rec]) => Number(rec.total_demand_twh) >= LB_MIN_DEMAND_TWH && Number.isFinite(Number(rec.clean_share_pct)))
+            .sort((a, b) =>
+              Number(b[1].clean_share_pct) - Number(a[1].clean_share_pct) ||
+              Number(b[1].total_demand_twh) - Number(a[1].total_demand_twh))
+            .slice(0, LB_SIZE)
+            .map(([iso]) => iso);
+        }
+        return cfg.codes.slice().sort((a, b) => cleanOf(b) - cleanOf(a));
+      }
+
+      function updateHydroPin(cur) {
+        if (!lbPinApac) return;
+        const btn = cur?.get('BTN');
+        const npl = cur?.get('NPL');
+        if (lbMode.APAC !== 'major' || !btn || !npl) {
+          lbPinApac.hidden = true;
+          return;
+        }
+        const fmt = (rec) => {
+          const c = Number(rec.clean_share_pct);
+          const g = Number(rec.gco2_per_kwh);
+          const cs = Number.isFinite(c) ? (c >= 99.95 ? '100' : c.toFixed(1)) : '—';
+          return `${escapeHtml(rec.country_name || rec.iso3)} (${cs}% • ${Number.isFinite(g) ? Math.round(g) : '—'}g)`;
+        };
+        lbPinApac.innerHTML = `🏔 100% Hydro Benchmarks: ${fmt(btn)} &amp; ${fmt(npl)}`;
+        lbPinApac.hidden = false;
+      }
+
+      function updateLeaderboards(floorYear) {
+        for (const [region, cfg] of Object.entries(LEADERBOARD)) {
+          const byYear = state.datasets.country_blanket?.get(region);
+          const cur = byYear?.get(floorYear);
+          const base = byYear?.get(MIN_YEAR);
+          const isos = selectLeaderboardIsos(region, cur);
+
+          lbRefs[region].forEach((r, i) => {
+            const iso = isos[i];
+            const rec = iso ? cur?.get(iso) : null;
+            const rec0 = iso ? base?.get(iso) : null;
+            // Keep dataset.iso3 in sync for click handler
+            if (r.row) r.row.dataset.iso3 = iso || '';
+            r.nameEl.textContent = rec?.country_name || iso || '—';
+            if (!rec) {
+              r.valEl.textContent = '—';
+              r.gcoEl.className = 'lb-gco2';
+              r.gcoEl.textContent = '— g/kWh';
+              r.fillEl.style.width = '0%';
+              if (r.pillEl) r.pillEl.textContent = '—';
+              return;
+            }
+            const clean = Number(rec.clean_share_pct);
+            const gco2 = Number(rec.gco2_per_kwh);
+            const pct = Number.isFinite(clean) ? Math.max(0, Math.min(100, clean)) : 0;
+            r.valEl.textContent = Number.isFinite(clean) ? `${clean.toFixed(1)}%` : '—';
+            r.fillEl.style.width = `${pct}%`;
+            r.gcoEl.textContent = Number.isFinite(gco2) ? `${Math.round(gco2)} g/kWh` : '— g/kWh';
+            r.gcoEl.className = 'lb-gco2 ' + (Number.isFinite(gco2) ? intensityTierClass(gco2) : '');
+
+            if (!r.pillEl) return;
+            if (cfg.showDemand) {
+              const d = Number(rec.total_demand_twh);
+              const d0 = Number(rec0?.total_demand_twh);
+              if (Number.isFinite(d) && Number.isFinite(d0) && d0 > 0) {
+                const g = (d / d0 - 1) * 100;
+                r.pillEl.textContent = Math.abs(g) < 0.5
+                  ? 'Demand 0%'
+                  : `Demand ${g > 0 ? '+' : ''}${Math.round(g)}%`;
+              } else {
+                r.pillEl.textContent = 'Demand —';
+              }
+            } else {
+              const c0 = Number(rec0?.clean_share_pct);
+              if (Number.isFinite(clean) && Number.isFinite(c0)) {
+                const dpp = clean - c0;
+                r.pillEl.textContent = `${dpp >= 0 ? '+' : ''}${dpp.toFixed(1)}pp`;
+                r.pillEl.classList.toggle('neg', dpp < 0);
+              } else {
+                r.pillEl.textContent = '—';
+              }
+            }
+          });
+
+          if (region === 'APAC') updateHydroPin(cur);
+        }
+      }
+
+      buildLeaderboards();
+
+      // =========================================================
+      // 6c. COUNTRY SEARCH BAR & COMPARISON POPUPS
+      // =========================================================
+
+      // DOM refs for search + popups
+      const searchInput = document.getElementById('country-search');
+      const searchDropdown = document.getElementById('search-dropdown');
+      const popupEMEA = document.getElementById('popup-emea');
+      const popupAPAC = document.getElementById('popup-apac');
+
+      // Country index built from country_blanket on first use
+      let countryIndex = []; // [{iso3, country_name, macro_region}]
+
+      function buildCountryIndex() {
+        if (!state.datasets.country_blanket) return;
+        const seen = new Set();
+        for (const [region, byYear] of state.datasets.country_blanket) {
+          for (const [, byIso] of byYear) {
+            for (const [iso3, rec] of byIso) {
+              if (!seen.has(iso3)) {
+                seen.add(iso3);
+                countryIndex.push({
+                  iso3,
+                  country_name: rec.country_name || iso3,
+                  macro_region: region
+                });
+              }
+            }
+          }
+        }
+        countryIndex.sort((a, b) => a.country_name.localeCompare(b.country_name));
+      }
+
+      function getFeatureCentroid(feature) {
+        // Returns [lng, lat] centroid of a GeoJSON feature (Polygon or MultiPolygon)
+        try {
+          const geom = feature.geometry;
+          let coords = [];
+          if (geom.type === 'Polygon') {
+            coords = geom.coordinates[0];
+          } else if (geom.type === 'MultiPolygon') {
+            // Use the largest ring
+            let best = [];
+            for (const poly of geom.coordinates) {
+              if (poly[0].length > best.length) best = poly[0];
+            }
+            coords = best;
+          }
+          if (!coords.length) return null;
+          const lng = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+          const lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+          return [lng, lat];
+        } catch { return null; }
+      }
+
+      function flyToCountry(region, iso3) {
+        if (!state.countriesGeoJson) return;
+        const mapView = region === 'EMEA' ? emeaView.map : apacView.map;
+        const feature = state.countriesGeoJson.features.find(
+          (f) => getFeatureIso3(f) === iso3
+        );
+        const center = feature ? getFeatureCentroid(feature) : null;
+        if (center) {
+          mapView.flyTo({ center, zoom: 4.1, pitch: 45, duration: 1000 });
+        }
+      }
+
+      function resetMapView(region) {
+        const mapView = region === 'EMEA' ? emeaView.map : apacView.map;
+        const vp = VIEWPORTS[region];
+        mapView.flyTo({
+          center: vp.center, zoom: vp.zoom,
+          pitch: vp.pitch, bearing: vp.bearing,
+          duration: 900
+        });
+      }
+
+      // ---- Popup rendering ----
+      function twh(val) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n.toFixed(1) : '—';
+      }
+
+      function updatePopup(region) {
+        const iso3 = state.selected[region];
+        const popup = region === 'EMEA' ? popupEMEA : popupAPAC;
+        if (!iso3) { popup.hidden = true; return; }
+
+        const floorYear = Math.min(2026, Math.floor(state.currentYear));
+        const byYear = state.datasets.country_blanket?.get(region);
+        const cur = byYear?.get(floorYear)?.get(iso3);
+        const base = byYear?.get(MIN_YEAR)?.get(iso3);
+
+        const pfx = `cp-${region.toLowerCase()}`;
+
+        // Update year labels
+        popup.querySelectorAll('.cp-year-label').forEach(el => el.textContent = floorYear);
+
+        if (!cur) { popup.hidden = true; return; }
+        popup.hidden = false;
+
+        document.getElementById(`${pfx}-title`).textContent =
+          `${cur.country_name || iso3} (${iso3})`;
+
+        // Core metrics
+        const cleanPct = Number(cur.clean_share_pct);
+        const gco2 = Number(cur.gco2_per_kwh);
+        const demandTwh = Number(cur.total_demand_twh);
+        const cleanBase = Number(base?.clean_share_pct);
+        const demBase = Number(base?.total_demand_twh);
+
+        const cleanEl = document.getElementById(`${pfx}-clean`);
+        cleanEl.textContent = Number.isFinite(cleanPct) ? `${cleanPct.toFixed(1)}%` : '—';
+
+        const cleanDeltaEl = document.getElementById(`${pfx}-clean-delta`);
+        if (Number.isFinite(cleanPct) && Number.isFinite(cleanBase)) {
+          const dpp = cleanPct - cleanBase;
+          cleanDeltaEl.textContent = `${dpp >= 0 ? '+' : ''}${dpp.toFixed(1)}pp since 2015`;
+        } else {
+          cleanDeltaEl.textContent = 'vs 2015';
+        }
+
+        const gcoEl = document.getElementById(`${pfx}-gco2`);
+        gcoEl.textContent = Number.isFinite(gco2) ? `${Math.round(gco2)}` : '—';
+        gcoEl.className = 'cp-intensity-pill ' + (Number.isFinite(gco2) ? intensityTierClass(gco2) : '');
+
+        const demEl = document.getElementById(`${pfx}-demand`);
+        demEl.textContent = Number.isFinite(demandTwh) ? `${demandTwh.toFixed(1)}` : '—';
+
+        const demDeltaEl = document.getElementById(`${pfx}-demand-delta`);
+        if (Number.isFinite(demandTwh) && Number.isFinite(demBase) && demBase > 0) {
+          const dg = (demandTwh / demBase - 1) * 100;
+          demDeltaEl.textContent = Math.abs(dg) < 0.5
+            ? '0% vs 2015'
+            : `${dg > 0 ? '+' : ''}${Math.round(dg)}% vs 2015`;
+        } else {
+          demDeltaEl.textContent = 'vs 2015';
+        }
+
+        // Generation mix stacked bar
+        const solar = Math.max(0, Number(cur.solar_twh) || 0);
+        const wind = Math.max(0, Number(cur.wind_twh) || 0);
+        const hydro = Math.max(0, Number(cur.hydro_twh) || 0);
+        const nuclear = Math.max(0, Number(cur.nuclear_twh) || 0);
+        const otherClean = Math.max(0, Number(cur.other_clean_twh) || 0);
+        const coal = Math.max(0, Number(cur.coal_twh) || 0);
+        const gas = Math.max(0, Number(cur.gas_twh) || 0);
+        const oil = Math.max(0, Number(cur.oil_twh) || 0);
+
+        const totalClean = solar + wind + hydro + nuclear + otherClean;
+        const totalFossil = coal + gas + oil;
+        const totalAll = totalClean + totalFossil || 1;
+
+        document.getElementById(`${pfx}-mix-clean`).style.width = `${(totalClean / totalAll * 100).toFixed(1)}%`;
+        document.getElementById(`${pfx}-mix-fossil`).style.width = `${(totalFossil / totalAll * 100).toFixed(1)}%`;
+
+        document.getElementById(`${pfx}-solar`).textContent = twh(solar);
+        document.getElementById(`${pfx}-wind`).textContent = twh(wind);
+        document.getElementById(`${pfx}-hydro`).textContent = twh(hydro);
+        document.getElementById(`${pfx}-nuclear`).textContent = twh(nuclear);
+        document.getElementById(`${pfx}-other-clean`).textContent = twh(otherClean);
+        document.getElementById(`${pfx}-coal`).textContent = twh(coal);
+        document.getElementById(`${pfx}-gas`).textContent = twh(gas);
+        document.getElementById(`${pfx}-oil`).textContent = twh(oil);
+
+        // Asset capacity footer (from asset_spikes, filtered by iso3 up to floorYear)
+        const regionAssets = state.datasets.asset_spikes?.[region] || [];
+        let addedMw = 0, storageCount = 0, fossilMw = 0;
+        for (const a of regionAssets) {
+          // asset_spikes stores country_name but NOT iso3; match on country_name
+          const aIso = a._iso3; // set during indexing if present
+          const matches = aIso
+            ? aIso === iso3
+            : (a.country_name || '').toLowerCase() === (cur.country_name || '').toLowerCase();
+          if (!matches) continue;
+          if (a.start_year < 2015 || a.start_year > floorYear) continue;
+          if (a.kind === 'fossil') {
+            fossilMw += a.capacity_mw;
+          } else {
+            addedMw += a.capacity_mw;
+            if (a.associated_storage === 'yes') storageCount++;
+          }
+        }
+
+        document.getElementById(`${pfx}-added-mw`).textContent =
+          Math.round(addedMw).toLocaleString();
+        document.getElementById(`${pfx}-storage-count`).textContent = storageCount;
+        document.getElementById(`${pfx}-fossil-mw`).textContent =
+          Math.round(fossilMw).toLocaleString();
+      }
+
+      function updateAllPopups() {
+        updatePopup('EMEA');
+        updatePopup('APAC');
+      }
+
+      // ---- Select / deselect country ----
+      function selectCountry(region, iso3) {
+        state.selected[region] = iso3;
+        pausePlayback();
+        flyToCountry(region, iso3);
+        updatePopup(region);
+        // Re-render layers so highlight updates
+        renderRegionLayers(region);
+      }
+
+      function deselectCountry(region) {
+        state.selected[region] = null;
+        const popup = region === 'EMEA' ? popupEMEA : popupAPAC;
+        popup.hidden = true;
+        renderRegionLayers(region);
+      }
+
+      // Popup close / reset buttons
+      document.getElementById('cp-emea-close').addEventListener('click', () => deselectCountry('EMEA'));
+      document.getElementById('cp-apac-close').addEventListener('click', () => deselectCountry('APAC'));
+      document.getElementById('cp-emea-reset').addEventListener('click', () => resetMapView('EMEA'));
+      document.getElementById('cp-apac-reset').addEventListener('click', () => resetMapView('APAC'));
+
+      // Hydro benchmark pill → toggle BTN / NPL on APAC
+      lbPinApac.addEventListener('click', () => {
+        const cur = state.selected.APAC;
+        const next = cur === 'BTN' ? 'NPL' : 'BTN';
+        selectCountry('APAC', next);
+      });
+
+      // ---- Search bar logic ----
+      function renderSearchDropdown(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) { searchDropdown.hidden = true; searchDropdown.innerHTML = ''; return; }
+
+        if (!countryIndex.length) buildCountryIndex();
+
+        const floorYear = Math.min(2026, Math.floor(state.currentYear));
+        const matches = countryIndex
+          .filter(c => c.country_name.toLowerCase().includes(q) || c.iso3.toLowerCase().includes(q))
+          .slice(0, 8);
+
+        if (!matches.length) { searchDropdown.hidden = true; searchDropdown.innerHTML = ''; return; }
+
+        searchDropdown.innerHTML = matches.map(c => {
+          const rec = state.datasets.country_blanket?.get(c.macro_region)?.get(floorYear)?.get(c.iso3);
+          const cleanPct = rec ? Number(rec.clean_share_pct) : NaN;
+          const gco2 = rec ? Number(rec.gco2_per_kwh) : NaN;
+          const sideBadge = c.macro_region === 'EMEA' ? '← Left' : 'Right →';
+          const statsStr = (Number.isFinite(cleanPct) ? `${cleanPct.toFixed(1)}% · ` : '') +
+            (Number.isFinite(gco2) ? `${Math.round(gco2)}g/kWh` : '');
+          return `<button class="search-item" data-iso3="${escapeHtml(c.iso3)}" data-region="${escapeHtml(c.macro_region)}" role="option">
+            <span class="search-item-name">${escapeHtml(c.country_name)} <span style="font-weight:400;color:var(--text-muted)">(${escapeHtml(c.iso3)})</span></span>
+            <span class="search-side-badge">${escapeHtml(sideBadge)}</span>
+            ${statsStr ? `<span class="search-item-stats">${escapeHtml(statsStr)}</span>` : ''}
+          </button>`;
+        }).join('');
+
+        searchDropdown.hidden = false;
+      }
+
+      searchInput.addEventListener('input', () => renderSearchDropdown(searchInput.value));
+      searchInput.addEventListener('focus', () => { if (searchInput.value) renderSearchDropdown(searchInput.value); });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) {
+          searchDropdown.hidden = true;
+        }
+      });
+
+      searchDropdown.addEventListener('click', (e) => {
+        const btn = e.target.closest('.search-item');
+        if (!btn) return;
+        const iso3 = btn.dataset.iso3;
+        const region = btn.dataset.region;
+        searchInput.value = '';
+        searchDropdown.hidden = true;
+        selectCountry(region, iso3);
+      });
+
+
+      // Major Grids | Clean % Leaders filter toggles
+      document.querySelectorAll('.lb-mode').forEach((group) => {
+        const region = group.dataset.lbModeGroup;
+        group.querySelectorAll('.lb-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            lbMode[region] = btn.dataset.mode;
+            group.querySelectorAll('.lb-mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            updateLeaderboards(Math.min(2026, Math.floor(state.currentYear)));
+          });
+        });
+      });
+
+      function updateHudAndHeader() {
+        const floorYear = Math.min(2026, Math.floor(state.currentYear));
+        dom.yearCounter.textContent = String(floorYear);
+        dom.scrubberYear.textContent = String(floorYear);
+        dom.scrubber.value = state.currentYear.toFixed(2);
+
+        const emeaRow = state.datasets.regional_hud?.get('EMEA')?.get(floorYear);
+        const apacRow = state.datasets.regional_hud?.get('APAC')?.get(floorYear);
+
+        const eVals = formatHudValues(emeaRow);
+        dom.hudEmeaClean.textContent = eVals.clean;
+        dom.hudEmeaGco2.textContent = eVals.gco2;
+        dom.hudEmeaDemand.textContent = eVals.demand;
+
+        const aVals = formatHudValues(apacRow);
+        dom.hudApacClean.textContent = aVals.clean;
+        dom.hudApacGco2.textContent = aVals.gco2;
+        dom.hudApacDemand.textContent = aVals.demand;
+
+        updateLeaderboards(floorYear);
+      }
+
+      function show2026Summary() {
+        const emea2026 = formatHudValues(state.datasets.regional_hud?.get('EMEA')?.get(2026));
+        const apac2026 = formatHudValues(state.datasets.regional_hud?.get('APAC')?.get(2026));
+        dom.summaryEmeaStat.textContent = `${emea2026.clean}% Clean • ${emea2026.gco2} g/kWh`;
+        dom.summaryApacStat.textContent = `${apac2026.clean}% Clean • ${apac2026.gco2} g/kWh`;
+        dom.summaryOverlay.classList.add('visible');
+      }
+
+      function hide2026Summary() {
+        dom.summaryOverlay.classList.remove('visible');
+      }
+
+      // =========================================================
+      // 7. TIMELINE PLAYBACK & CAMERA DRIFT
+      // =========================================================
+      function syncPlayButtonUI() {
+        dom.playIcon.textContent = state.isPlaying ? '❚❚' : '▶';
+        dom.playLabel.textContent = state.isPlaying ? 'Pause' : 'Play';
+      }
+
+      function resetCameras() {
+        emeaView.map.jumpTo({
+          center: VIEWPORTS.EMEA.center,
+          zoom: VIEWPORTS.EMEA.zoom,
+          pitch: VIEWPORTS.EMEA.pitch,
+          bearing: VIEWPORTS.EMEA.bearing
+        });
+        apacView.map.jumpTo({
+          center: VIEWPORTS.APAC.center,
+          zoom: VIEWPORTS.APAC.zoom,
+          pitch: VIEWPORTS.APAC.pitch,
+          bearing: VIEWPORTS.APAC.bearing
+        });
+      }
+
+      function startPlayback() {
+        if (!areAllDatasetsLoaded()) return;
+        if (state.currentYear >= MAX_YEAR_END) {
+          state.currentYear = MIN_YEAR;
+          state.summaryShownForRun = false;
+          hide2026Summary();
+          resetCameras();
+        }
+        state.isPlaying = true;
+        state.lastFrameTs = null;
+        syncPlayButtonUI();
+        if (!state.rafId) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function pausePlayback() {
+        state.isPlaying = false;
+        state.lastFrameTs = null;
+        syncPlayButtonUI();
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function restartPlayback() {
+        pausePlayback();
+        state.currentYear = MIN_YEAR;
+        state.summaryShownForRun = false;
+        hide2026Summary();
+        resetCameras();
+        renderAll();
+        startPlayback();
+      }
+
+      function tick(ts) {
+        if (!state.isPlaying) {
+          state.rafId = null;
+          return;
+        }
+
+        if (state.lastFrameTs == null) {
+          state.lastFrameTs = ts;
+        }
+        const dt = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        state.currentYear += dt * BASE_YEARS_PER_SEC * state.speed;
+
+        // Gentle bearing drift during playback (EMEA clockwise, APAC counter-clockwise)
+        const drift = dt * BEARING_DRIFT_DEG_PER_SEC * state.speed;
+        emeaView.map.setBearing(emeaView.map.getBearing() + drift * VIEWPORTS.EMEA.driftDir);
+        apacView.map.setBearing(apacView.map.getBearing() + drift * VIEWPORTS.APAC.driftDir);
+
+        if (state.currentYear >= MAX_YEAR_END) {
+          state.currentYear = MAX_YEAR_END;
+          renderAll();
+          pausePlayback();
+          if (!state.summaryShownForRun) {
+            state.summaryShownForRun = true;
+            show2026Summary();
+          }
+          return;
+        }
+
+        renderAll();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      // =========================================================
+      // 8. CLIENT-SIDE MULTI-FILE NDJSON LOADER
+      // =========================================================
+      function areAllDatasetsLoaded() {
+        return Boolean(
+          state.datasets.country_blanket &&
+          state.datasets.regional_hud &&
+          state.datasets.asset_spikes
+        );
+      }
+
+      function parseNdjsonText(text) {
+        const rows = [];
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          rows.push(JSON.parse(line));
+        }
+        return rows;
+      }
+
+      function classifyDataset(firstRow) {
+        if (!firstRow || typeof firstRow !== 'object') return null;
+        if ('iso3' in firstRow && 'gco2_per_kwh' in firstRow) return 'country_blanket';
+        if ('weighted_gco2_per_kwh' in firstRow) return 'regional_hud';
+        if ('lat' in firstRow && 'lon' in firstRow) return 'asset_spikes';
+        return null;
+      }
+
+      function indexCountryBlanket(rows) {
+        const byRegion = new Map([
+          ['EMEA', new Map()],
+          ['APAC', new Map()]
+        ]);
+        for (const r of rows) {
+          const region = String(r.macro_region || '').trim().toUpperCase();
+          if (!byRegion.has(region)) byRegion.set(region, new Map());
+          const year = Math.floor(Number(r.year));
+          const iso3 = String(r.iso3 || '').trim().toUpperCase();
+          const val = Number(r.gco2_per_kwh);
+          if (!iso3 || Number.isNaN(year) || Number.isNaN(val)) continue;
+
+          const yearMap = byRegion.get(region);
+          if (!yearMap.has(year)) yearMap.set(year, new Map());
+          yearMap.get(year).set(iso3, { ...r, gco2_per_kwh: val });
+        }
+        return byRegion;
+      }
+
+      function indexRegionalHud(rows) {
+        const byRegion = new Map([
+          ['EMEA', new Map()],
+          ['APAC', new Map()]
+        ]);
+        for (const r of rows) {
+          const region = String(r.macro_region || '').trim().toUpperCase();
+          if (!byRegion.has(region)) byRegion.set(region, new Map());
+          const year = Math.floor(Number(r.year));
+          if (Number.isNaN(year)) continue;
+          byRegion.get(region).set(year, r);
+        }
+        return byRegion;
+      }
+
+      function indexAssetSpikes(rows) {
+        const grouped = { EMEA: [], APAC: [] };
+        for (const r of rows) {
+          const region = String(r.macro_region || '').trim().toUpperCase();
+          if (region !== 'EMEA' && region !== 'APAC') continue;
+          const lat = Number(r.lat);
+          const lon = Number(r.lon);
+          const startYear = Number(r.start_year);
+          const retiredYear = r.retired_year == null || r.retired_year === '' ? null : Number(r.retired_year);
+          const capacityMw = Number(r.capacity_mw) || 0;
+          if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(startYear)) continue;
+
+          grouped[region].push({
+            position: [lon, lat],
+            start_year: startYear,
+            retired_year: Number.isFinite(retiredYear) ? retiredYear : null,
+            capacity_mw: capacityMw,
+            baseElevation: Math.sqrt(Math.max(0, capacityMw)) * 45,
+            kind: classifyAssetKind(r),
+            associated_storage: String(r.associated_storage ?? '').trim().toLowerCase(),
+            name: r.country_name || r.plant_name || 'Power Plant',
+            country_name: r.country_name || r.country || '',
+            subregion: r.subregion || '',
+            status: String(r.status || '').trim(),
+            techLabel: r.energy_type || r.technology || 'Asset'
+          });
+        }
+        return grouped;
+      }
+
+      function updateStatusPills(counts = {}) {
+        if (state.datasets.country_blanket) {
+          dom.pillBlanket.classList.add('loaded');
+          if (counts.country_blanket) dom.metaBlanket.textContent = `${counts.country_blanket.toLocaleString()} rows`;
+        } else {
+          dom.pillBlanket.classList.remove('loaded');
+          dom.metaBlanket.textContent = 'iso3 + gco2_per_kwh';
+        }
+
+        if (state.datasets.regional_hud) {
+          dom.pillHud.classList.add('loaded');
+          if (counts.regional_hud) dom.metaHud.textContent = `${counts.regional_hud.toLocaleString()} rows`;
+        } else {
+          dom.pillHud.classList.remove('loaded');
+          dom.metaHud.textContent = 'weighted_gco2_per_kwh';
+        }
+
+        if (state.datasets.asset_spikes) {
+          dom.pillAssets.classList.add('loaded');
+          if (counts.asset_spikes) dom.metaAssets.textContent = `${counts.asset_spikes.toLocaleString()} rows`;
+        } else {
+          dom.pillAssets.classList.remove('loaded');
+          dom.metaAssets.textContent = 'lat + lon';
+        }
+      }
+
+      function showDropError(msg) {
+        if (!msg) {
+          dom.dropError.classList.remove('visible');
+          dom.dropError.textContent = '';
+        } else {
+          dom.dropError.textContent = msg;
+          dom.dropError.classList.add('visible');
+        }
+      }
+
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        showDropError('');
+
+        const counts = {};
+        const errors = [];
+
+        await Promise.all(
+          files.map(async (file) => {
+            try {
+              const text = await file.text();
+              const rows = parseNdjsonText(text);
+              if (!rows.length) {
+                errors.push(`"${file.name}" is empty.`);
+                return;
+              }
+              const kind = classifyDataset(rows[0]);
+              if (!kind) {
+                errors.push(`Could not auto-detect schema for "${file.name}".`);
+                return;
+              }
+
+              if (kind === 'country_blanket') {
+                state.datasets.country_blanket = indexCountryBlanket(rows);
+              } else if (kind === 'regional_hud') {
+                state.datasets.regional_hud = indexRegionalHud(rows);
+              } else if (kind === 'asset_spikes') {
+                state.datasets.asset_spikes = indexAssetSpikes(rows);
+              }
+              counts[kind] = rows.length;
+            } catch (err) {
+              errors.push(`Failed parsing "${file.name}": ${err.message}`);
+            }
+          })
+        );
+
+        state.dataVersion += 1;
+        updateStatusPills(counts);
+
+        if (errors.length) {
+          showDropError(errors.join(' '));
+        }
+
+        if (areAllDatasetsLoaded()) {
+          dom.btnPlay.disabled = false;
+          dom.btnRestart.disabled = false;
+          dom.scrubber.disabled = false;
+          // Build the country index for the search bar
+          countryIndex = [];
+          buildCountryIndex();
+
+          setTimeout(() => {
+            dom.dropModal.classList.add('hidden');
+            restartPlayback();
+          }, 260);
+        }
+      }
+
+      // =========================================================
+      // 9. EVENT WIRING
+      // =========================================================
+      dom.dropZoneBox.addEventListener('click', () => {
+        dom.fileInput.value = '';
+        dom.fileInput.click();
+      });
+
+      dom.fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+      });
+
+      // Full-window drag-and-drop support
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth += 1;
+        document.body.classList.add('drag-active');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          document.body.classList.remove('drag-active');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        document.body.classList.remove('drag-active');
+        if (e.dataTransfer && e.dataTransfer.files?.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Playback controls
+      dom.btnPlay.addEventListener('click', () => {
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      });
+
+      dom.btnRestart.addEventListener('click', restartPlayback);
+      dom.btnReplay2026.addEventListener('click', restartPlayback);
+
+      dom.btnInspect2026.addEventListener('click', () => {
+        hide2026Summary();
+      });
+
+      dom.scrubber.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.currentYear = val;
+        if (val < 2026.9) {
+          hide2026Summary();
+          state.summaryShownForRun = false;
+        }
+        renderAll();
+      });
+
+      dom.speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dom.speedBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.speed = Number(btn.dataset.speed) || 1;
+        });
+      });
+
+      // Aspect ratio toggle: 16:9 (1280x720) <-> 4:5 (1080x1350)
+      dom.btnAspect.addEventListener('click', () => {
+        const toVertical = state.aspect === '16:9';
+        state.aspect = toVertical ? '4:5' : '16:9';
+        dom.stage.classList.toggle('ratio-4-5', toVertical);
+        dom.controls.classList.toggle('narrow', toVertical);
+        dom.btnAspect.textContent = toVertical ? 'Aspect: 4:5' : 'Aspect: 16:9';
+
+        const resizeMaps = () => {
+          emeaView.map.resize();
+          apacView.map.resize();
+        };
+        requestAnimationFrame(resizeMaps);
+        setTimeout(resizeMaps, 310);
+      });
+
+      // Theme switcher (Parchment <-> Twilight)
+      function applyTheme(name) {
+        if (!THEMES[name] || state.theme === name) return;
+        state.theme = name;
+        document.documentElement.dataset.theme = name;
+        document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.themeBtn === name);
+        });
+        emeaView.map.setStyle(THEMES[name].basemap);
+        apacView.map.setStyle(THEMES[name].basemap);
+        renderAll();
+      }
+
+      document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+        b.addEventListener('click', () => applyTheme(b.dataset.themeBtn));
+      });
+
+      // Reload Data button
+      dom.btnReload.addEventListener('click', () => {
+        pausePlayback();
+        hide2026Summary();
+        state.datasets.country_blanket = null;
+        state.datasets.regional_hud = null;
+        state.datasets.asset_spikes = null;
+        state.dataVersion += 1;
+        dom.btnPlay.disabled = true;
+        dom.btnRestart.disabled = true;
+        dom.scrubber.disabled = true;
+        updateStatusPills();
+        showDropError('');
+        renderAll();
+        dom.dropModal.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+
+</html>
