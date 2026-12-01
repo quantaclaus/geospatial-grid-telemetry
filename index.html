@@ -1132,6 +1132,20 @@
       color: var(--text-secondary);
     }
 
+    .drop-actions {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .drop-actions .btn {
+      justify-content: center;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
     .drop-zone-box {
       margin-top: 18px;
       border: 1.5px dashed var(--border-strong);
@@ -2025,9 +2039,14 @@
     <div class="drop-card">
       <h2 class="drop-title">Load Energy Transition Datasets</h2>
       <p class="drop-desc">
-        Drop all three local NDJSON files anywhere on this window—or click below to select them together. Files are
-        parsed in-memory and auto-classified by schema.
+        Try the live GitHub demo dataset in one click, or upload your own three local NDJSON files (parsed in-memory and
+        auto-classified by schema).
       </p>
+
+      <div class="drop-actions">
+        <button id="btn-load-demo" type="button" class="btn btn-primary">▶ Load Live Demo Data</button>
+        <button id="btn-upload-files" type="button" class="btn">📁 Upload Local Files</button>
+      </div>
 
       <div id="drop-zone-box" class="drop-zone-box">
         <input id="file-input" type="file" multiple accept=".ndjson,.json,.txt" hidden />
@@ -2185,6 +2204,8 @@
 
         dropModal: document.getElementById('drop-modal'),
         dropZoneBox: document.getElementById('drop-zone-box'),
+        btnLoadDemo: document.getElementById('btn-load-demo'),
+        btnUploadFiles: document.getElementById('btn-upload-files'),
         fileInput: document.getElementById('file-input'),
         dropError: document.getElementById('drop-error'),
         pillBlanket: document.getElementById('pill-blanket'),
@@ -3226,42 +3247,50 @@
         }
       }
 
-      async function handleFiles(fileList) {
-        const files = Array.from(fileList || []);
-        if (!files.length) return;
-        showDropError('');
+      const DEMO_NDJSON_URLS = [
+        {
+          name: 'country_blanket.ndjson',
+          url: 'https://raw.githubusercontent.com/quantaclaus/geospatial-grid-telemetry/refs/heads/main/sample-files/country_blanket.ndjson'
+        },
+        {
+          name: 'asset_spikes.ndjson',
+          url: 'https://raw.githubusercontent.com/quantaclaus/geospatial-grid-telemetry/refs/heads/main/sample-files/asset_spikes.ndjson'
+        },
+        {
+          name: 'regional_hud.ndjson',
+          url: 'https://raw.githubusercontent.com/quantaclaus/geospatial-grid-telemetry/refs/heads/main/sample-files/regional_hud.ndjson'
+        }
+      ];
 
+      function ingestNamedTexts(entries, fetchErrors = []) {
         const counts = {};
-        const errors = [];
+        const errors = [...fetchErrors];
 
-        await Promise.all(
-          files.map(async (file) => {
-            try {
-              const text = await file.text();
-              const rows = parseNdjsonText(text);
-              if (!rows.length) {
-                errors.push(`"${file.name}" is empty.`);
-                return;
-              }
-              const kind = classifyDataset(rows[0]);
-              if (!kind) {
-                errors.push(`Could not auto-detect schema for "${file.name}".`);
-                return;
-              }
-
-              if (kind === 'country_blanket') {
-                state.datasets.country_blanket = indexCountryBlanket(rows);
-              } else if (kind === 'regional_hud') {
-                state.datasets.regional_hud = indexRegionalHud(rows);
-              } else if (kind === 'asset_spikes') {
-                state.datasets.asset_spikes = indexAssetSpikes(rows);
-              }
-              counts[kind] = rows.length;
-            } catch (err) {
-              errors.push(`Failed parsing "${file.name}": ${err.message}`);
+        for (const { name, text } of entries) {
+          try {
+            const rows = parseNdjsonText(text);
+            if (!rows.length) {
+              errors.push(`"${name}" is empty.`);
+              continue;
             }
-          })
-        );
+            const kind = classifyDataset(rows[0]);
+            if (!kind) {
+              errors.push(`Could not auto-detect schema for "${name}".`);
+              continue;
+            }
+
+            if (kind === 'country_blanket') {
+              state.datasets.country_blanket = indexCountryBlanket(rows);
+            } else if (kind === 'regional_hud') {
+              state.datasets.regional_hud = indexRegionalHud(rows);
+            } else if (kind === 'asset_spikes') {
+              state.datasets.asset_spikes = indexAssetSpikes(rows);
+            }
+            counts[kind] = rows.length;
+          } catch (err) {
+            errors.push(`Failed parsing "${name}": ${err.message}`);
+          }
+        }
 
         state.dataVersion += 1;
         updateStatusPills(counts);
@@ -3285,13 +3314,68 @@
         }
       }
 
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        showDropError('');
+
+        const entries = [];
+        const readErrors = [];
+
+        await Promise.all(
+          files.map(async (file) => {
+            try {
+              entries.push({ name: file.name, text: await file.text() });
+            } catch (err) {
+              readErrors.push(`Failed reading "${file.name}": ${err.message}`);
+            }
+          })
+        );
+
+        ingestNamedTexts(entries, readErrors);
+      }
+
+      async function loadDemoData() {
+        showDropError('');
+        const origLabel = dom.btnLoadDemo.textContent;
+        dom.btnLoadDemo.disabled = true;
+        dom.btnUploadFiles.disabled = true;
+        dom.btnLoadDemo.textContent = '⏳ Loading Demo Data…';
+
+        const entries = [];
+        const fetchErrors = [];
+
+        try {
+          await Promise.all(
+            DEMO_NDJSON_URLS.map(async ({ name, url }) => {
+              try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                entries.push({ name, text: await res.text() });
+              } catch (err) {
+                fetchErrors.push(`Failed fetching "${name}": ${err.message}`);
+              }
+            })
+          );
+          ingestNamedTexts(entries, fetchErrors);
+        } finally {
+          dom.btnLoadDemo.disabled = false;
+          dom.btnUploadFiles.disabled = false;
+          dom.btnLoadDemo.textContent = origLabel;
+        }
+      }
+
       // =========================================================
       // 9. EVENT WIRING
       // =========================================================
-      dom.dropZoneBox.addEventListener('click', () => {
+      function openLocalFilePicker() {
         dom.fileInput.value = '';
         dom.fileInput.click();
-      });
+      }
+
+      dom.btnLoadDemo.addEventListener('click', loadDemoData);
+      dom.btnUploadFiles.addEventListener('click', openLocalFilePicker);
+      dom.dropZoneBox.addEventListener('click', openLocalFilePicker);
 
       dom.fileInput.addEventListener('change', (e) => {
         handleFiles(e.target.files);
