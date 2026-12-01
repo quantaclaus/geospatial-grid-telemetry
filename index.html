@@ -1145,7 +1145,7 @@
     .drop-actions {
       margin-top: 16px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
     }
 
@@ -2229,7 +2229,6 @@
 
       <div class="drop-actions">
         <button id="btn-load-demo" type="button" class="btn btn-primary">▶ Load Live Demo Data</button>
-        <button id="btn-upload-files" type="button" class="btn">📁 Upload Local Files</button>
       </div>
 
       <div id="drop-zone-box" class="drop-zone-box">
@@ -2389,7 +2388,6 @@
         dropModal: document.getElementById('drop-modal'),
         dropZoneBox: document.getElementById('drop-zone-box'),
         btnLoadDemo: document.getElementById('btn-load-demo'),
-        btnUploadFiles: document.getElementById('btn-upload-files'),
         fileInput: document.getElementById('file-input'),
         dropError: document.getElementById('drop-error'),
         pillBlanket: document.getElementById('pill-blanket'),
@@ -3523,7 +3521,6 @@
         showDropError('');
         const origLabel = dom.btnLoadDemo.textContent;
         dom.btnLoadDemo.disabled = true;
-        dom.btnUploadFiles.disabled = true;
         dom.btnLoadDemo.textContent = '⏳ Loading Demo Data…';
 
         const entries = [];
@@ -3544,7 +3541,6 @@
           ingestNamedTexts(entries, fetchErrors);
         } finally {
           dom.btnLoadDemo.disabled = false;
-          dom.btnUploadFiles.disabled = false;
           dom.btnLoadDemo.textContent = origLabel;
         }
       }
@@ -3558,7 +3554,6 @@
       }
 
       dom.btnLoadDemo.addEventListener('click', loadDemoData);
-      dom.btnUploadFiles.addEventListener('click', openLocalFilePicker);
       dom.dropZoneBox.addEventListener('click', openLocalFilePicker);
 
       dom.fileInput.addEventListener('change', (e) => {
